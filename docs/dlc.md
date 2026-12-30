@@ -1,7 +1,7 @@
 # DLC containers
 
 A `.dlc` file is an encrypted list of links, made by JDownloader or a link site. In the **link grabber**,
-*Open DLC container* takes one or several of them. Each package in a container becomes a package in Haul with
+*Open DLC container* takes one or several of them; or drop them anywhere on that page. Each package in a container becomes a package in Haul with
 its name and its archive passwords. The password, the proxy and *Start right away* are taken from the form;
 package name and target folder are not, they come from the container and can be changed afterwards.
 
@@ -21,6 +21,6 @@ links are decrypted on your server and are not sent. The request does not go thr
 - **Too many DLC containers in a short time**: the service limits how many keys it hands out. Wait a few minutes.
 - **JDownloader's service does not answer**: Haul's server has to reach `service.jdownloader.org` over HTTPS.
 - With several files, Haul shows which were added. A damaged one does not stop the others; when the service itself
-  refuses or does not answer, the rest is skipped. Choose only the missing ones again, or packages arrive twice.
+  refuses or does not answer, the rest is skipped. *Try the rest again* sends only the ones that were not added.
 - Links that are not `http` or `https` are left out.
 - CCF and RSDF, the older container formats, are not supported.
