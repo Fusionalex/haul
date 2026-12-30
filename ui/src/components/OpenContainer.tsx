@@ -1,5 +1,5 @@
 import { useMutation } from '@tanstack/react-query';
-import { useRef } from 'react';
+import { type ReactNode, useRef } from 'react';
 import { post } from '../api';
 import * as m from '../paraglide/messages';
 import { canRetry, type Opened, openContainers, retryContainers } from './containers';
@@ -32,9 +32,8 @@ function Report({ results, onRetry }: { results: Opened[]; onRetry: () => void }
 }
 
 /** Opens DLC containers, JDownloader's encrypted link lists (`dlc.rs`). */
-export function OpenContainer({ choices, onAdded }: { choices: Choices; onAdded: () => void }) {
-  const picker = useRef<HTMLInputElement>(null);
-  const open = useMutation({
+export function useContainers(choices: Choices, onAdded: () => void) {
+  return useMutation({
     mutationFn: (what: { files: File[] } | { before: Opened[] }) => {
       const send = async (file: File) => post('/links/dlc', { container: await file.text(), fileName: file.name, ...choices });
       return 'before' in what ? retryContainers(what.before, send) : openContainers(what.files, send);
@@ -44,16 +43,33 @@ export function OpenContainer({ choices, onAdded }: { choices: Choices; onAdded:
       if (results.every((r) => r.state === 'added')) onAdded();
     },
   });
-  const over = useFileDrop((files) => {
-    if (!open.isPending) open.mutate({ files });
+}
+
+type Containers = ReturnType<typeof useContainers>;
+
+/** A field containers can be dropped on. */
+export function ContainerDrop({ containers, children }: { containers: Containers; children: ReactNode }) {
+  const zone = useRef<HTMLDivElement>(null);
+  const over = useFileDrop(zone, (files) => {
+    if (!containers.isPending) containers.mutate({ files });
   });
   return (
-    <div className="field">
+    <div ref={zone} className="drop-zone">
+      {children}
       {over && (
         <div className="drop-hint" aria-hidden="true">
           {m.collector_dlcDrop()}
         </div>
       )}
+    </div>
+  );
+}
+
+export function OpenContainer({ containers }: { containers: Containers }) {
+  const picker = useRef<HTMLInputElement>(null);
+  const { data, isPending, mutate } = containers;
+  return (
+    <div className="field">
       <div className="toolbar">
         <input
           ref={picker}
@@ -65,17 +81,17 @@ export function OpenContainer({ choices, onAdded }: { choices: Choices; onAdded:
             const files = [...(e.target.files ?? [])];
             // The same file can be chosen again after an error.
             e.target.value = '';
-            if (files.length > 0) open.mutate({ files });
+            if (files.length > 0) mutate({ files });
           }}
         />
-        <button type="button" className="btn small" aria-describedby="dlc-help" disabled={open.isPending} onClick={() => picker.current?.click()}>
+        <button type="button" className="btn small" aria-describedby="dlc-help" disabled={isPending} onClick={() => picker.current?.click()}>
           {m.collector_dlc()}
         </button>
       </div>
       <span id="dlc-help" className="help">
         {m.collector_dlcHelp()}
       </span>
-      {open.data?.some((r) => r.state !== 'added') && <Report results={open.data} onRetry={() => open.mutate({ before: open.data })} />}
+      {data?.some((r) => r.state !== 'added') && <Report results={data} onRetry={() => mutate({ before: data })} />}
     </div>
   );
 }
