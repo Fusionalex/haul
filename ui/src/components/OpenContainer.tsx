@@ -2,19 +2,36 @@ import { useMutation } from '@tanstack/react-query';
 import { useRef } from 'react';
 import { post } from '../api';
 import * as m from '../paraglide/messages';
+import { type Opened, openContainers } from './containers';
 
 /** What the add form sets for every package of the container. */
 type Choices = { password: string; start: boolean; proxy: number | undefined };
+
+/** With a file that did not work: what became of each, so that only the rest is chosen again. */
+function Report({ results }: { results: Opened[] }) {
+  const line = (r: Opened) => {
+    if (r.state === 'failed') return results.length > 1 ? m.collector_dlcFailed({ name: r.name, error: r.error.message }) : r.error.message;
+    return r.state === 'added' ? m.collector_dlcAdded({ name: r.name }) : m.collector_dlcSkipped({ name: r.name });
+  };
+  return (
+    <div className="notice" role="alert">
+      {results.map((r, i) => (
+        // biome-ignore lint/suspicious/noArrayIndexKey: the list never changes, and two files can have the same name
+        <div key={i}>{line(r)}</div>
+      ))}
+    </div>
+  );
+}
 
 /** Opens DLC containers, JDownloader's encrypted link lists (`dlc.rs`). */
 export function OpenContainer({ choices, onAdded }: { choices: Choices; onAdded: () => void }) {
   const picker = useRef<HTMLInputElement>(null);
   const open = useMutation({
-    mutationFn: async (files: File[]) => {
-      // One after the other: the service with the keys counts how many are asked for at once.
-      for (const file of files) await post('/links/dlc', { container: await file.text(), fileName: file.name, ...choices });
+    mutationFn: (files: File[]) => openContainers(files, async (file) => post('/links/dlc', { container: await file.text(), fileName: file.name, ...choices })),
+    // Otherwise the page stays with its report, and the password for another try.
+    onSuccess: (results) => {
+      if (results.every((r) => r.state === 'added')) onAdded();
     },
-    onSuccess: onAdded,
   });
   return (
     <div className="field">
@@ -39,11 +56,7 @@ export function OpenContainer({ choices, onAdded }: { choices: Choices; onAdded:
       <span id="dlc-help" className="help">
         {m.collector_dlcHelp()}
       </span>
-      {open.error && (
-        <div className="notice" role="alert">
-          {open.error.message}
-        </div>
-      )}
+      {open.data?.some((r) => r.state !== 'added') && <Report results={open.data} />}
     </div>
   );
 }

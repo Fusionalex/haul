@@ -330,6 +330,9 @@
   "collector_startNow": "Start right away, skip the link grabber",
   "collector_dlc": "Open DLC container",
   "collector_dlcHelp": "The links of a DLC container arrive as packages with their own names. For the password, the proxy and the start, what is set here counts.",
+  "collector_dlcAdded": "{name}: added",
+  "collector_dlcFailed": "{name}: {error}",
+  "collector_dlcSkipped": "{name}: not opened, choose it again later",
   "collector_addN": [
     {
       "declarations": [

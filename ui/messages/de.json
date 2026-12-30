@@ -330,6 +330,9 @@
   "collector_startNow": "Direkt starten, ohne Linksammler",
   "collector_dlc": "DLC-Container öffnen",
   "collector_dlcHelp": "Die Links eines DLC-Containers kommen als Pakete mit eigenen Namen an. Für Passwort, Proxy und Start gilt, was hier eingestellt ist.",
+  "collector_dlcAdded": "{name}: hinzugefügt",
+  "collector_dlcFailed": "{name}: {error}",
+  "collector_dlcSkipped": "{name}: nicht geöffnet, später noch einmal auswählen",
   "collector_addN": [
     {
       "declarations": [

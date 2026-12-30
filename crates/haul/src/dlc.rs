@@ -33,6 +33,8 @@ const PROGRAM_KEY: &[u8; 16] = b"cb99b5cbc24db398";
 const PROGRAM_IV: &[u8; 16] = b"9bc24cb995cb8db3";
 /// What the service sends instead of a key to who asks too often.
 const LIMIT_REACHED: &str = "2YVhzRFdjR2dDQy9JL25aVXFjQ1RPZ";
+/// The format's version since 2008: every field is base64.
+const VERSION: &str = "20_02_2008";
 const KEY_LEN: usize = 88;
 const MAX_FILE: usize = 8 * 1024 * 1024;
 const MAX_ANSWER: usize = 8 * 1024;
@@ -221,7 +223,15 @@ fn unwrap_key(wrapped: &str) -> Option<[u8; 16]> {
 
 #[derive(Deserialize)]
 struct XmlDlc {
+    #[serde(default)]
+    header: XmlHeader,
     content: XmlContent,
+}
+
+#[derive(Default, Deserialize)]
+struct XmlHeader {
+    #[serde(rename = "dlcxmlversion", default)]
+    version: String,
 }
 
 #[derive(Deserialize)]
@@ -244,12 +254,27 @@ struct XmlPackage {
 struct XmlFile {
     #[serde(rename = "url", default)]
     urls: Vec<String>,
+    /// Before `VERSION` passwords were with the files.
+    #[serde(rename = "password", default)]
+    passwords: Vec<String>,
+}
+
+impl XmlDlc {
+    /// Whether the fields are plain text, as in the first version of the format. That one has no
+    /// number, but its links show it: base64 has no colon. Guessing for each field alone would
+    /// change a password like `YWJj`, which is base64 too.
+    fn is_plain(&self) -> bool {
+        let mut files = self.content.packages.iter().flat_map(|p| &p.files);
+        decoded(&self.header.version) != VERSION
+            && files.any(|f| f.urls.iter().any(|u| u.contains("://")))
+    }
 }
 
 /// The packages with links Haul can load.
 fn packages(xml: &str) -> Result<Vec<Package>> {
     let xml = xml.trim_matches(|c: char| c.is_whitespace() || c == '\0' || c == '\u{feff}');
     let dlc: XmlDlc = quick_xml::de::from_str(xml).map_err(|_| invalid())?;
+    let field = if dlc.is_plain() { plain } else { decoded };
     let packages: Vec<Package> = dlc
         .content
         .packages
@@ -261,10 +286,18 @@ fn packages(xml: &str) -> Result<Vec<Package>> {
                 .flat_map(|f| &f.urls)
                 .map(|u| field(u))
                 .collect();
+            let mut all = passwords(&field(&p.passwords));
+            for more in p.files.iter().flat_map(|f| &f.passwords) {
+                for password in passwords(&field(more)) {
+                    if !all.contains(&password) {
+                        all.push(password);
+                    }
+                }
+            }
             Package {
                 // "n.A." is JDownloader's own word for a package without a name.
                 name: Some(field(&p.name)).filter(|n| !n.is_empty() && n != "n.A."),
-                passwords: passwords(&field(&p.passwords)),
+                passwords: all,
                 links: parse_links(&urls.join("\n")),
             }
         })
@@ -276,8 +309,12 @@ fn packages(xml: &str) -> Result<Vec<Package>> {
     Ok(packages)
 }
 
-/// Fields are base64; the first version of the format had them as plain text.
-fn field(raw: &str) -> String {
+fn plain(raw: &str) -> String {
+    raw.trim().to_string()
+}
+
+/// A base64 field; what is none is taken as it is.
+fn decoded(raw: &str) -> String {
     let raw = raw.trim();
     B64.decode(raw)
         .ok()

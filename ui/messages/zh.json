@@ -299,6 +299,9 @@
   "collector_startNow": "立即开始，跳过链接收集器",
   "collector_dlc": "打开 DLC 容器",
   "collector_dlcHelp": "DLC 容器中的链接会按各自的名称成为下载包。密码、代理和是否立即开始以此处的设置为准。",
+  "collector_dlcAdded": "{name}：已添加",
+  "collector_dlcFailed": "{name}：{error}",
+  "collector_dlcSkipped": "{name}：未打开，请稍后重新选择",
   "collector_addN": [
     {
       "declarations": [

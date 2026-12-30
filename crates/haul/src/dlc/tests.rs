@@ -215,3 +215,29 @@ fn password_lists() {
     assert_eq!(passwords(r#"{ "a", "b" }"#), ["a", "b"]);
     assert_eq!(passwords("{x}"), ["{x}"]);
 }
+
+/// The first version of the format: plain text, passwords with each file.
+#[test]
+fn plain_text_stays_as_it_is() {
+    let xml = r#"<dlc><header><generator><app>jDownloader</app><version>600</version></generator></header>
+<content><package name="Test" passwords="YWJj"><file><url>http://a.org/a.rar</url><password>ZGVm</password></file>
+<file><url>http://a.org/b.rar</url><password>ZGVm</password></file></package></content></dlc>"#;
+    let expected = Package {
+        name: Some("Test".into()),
+        passwords: vec!["YWJj".into(), "ZGVm".into()],
+        links: vec!["http://a.org/a.rar".into(), "http://a.org/b.rar".into()],
+    };
+    assert_eq!(packages(xml).unwrap(), [expected]);
+}
+
+/// Between that and today's version: base64, but passwords still with each file.
+#[test]
+fn encoded_passwords_of_files() {
+    let xml = format!(
+        "<dlc><content><package name=\"{}\"><file><url>{}</url><password>{}</password></file></package></content></dlc>",
+        B64.encode("Test"),
+        B64.encode("http://a.org/a.rar"),
+        B64.encode(r#"{"abc","def"}"#)
+    );
+    assert_eq!(packages(&xml).unwrap()[0].passwords, ["abc", "def"]);
+}

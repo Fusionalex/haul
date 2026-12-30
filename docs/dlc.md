@@ -20,5 +20,7 @@ links are decrypted on your server and are not sent. The request does not go thr
   page instead of the file.
 - **Too many DLC containers in a short time**: the service limits how many keys it hands out. Wait a few minutes.
 - **JDownloader's service does not answer**: Haul's server has to reach `service.jdownloader.org` over HTTPS.
+- With several files, Haul shows which were added. A damaged one does not stop the others; when the service itself
+  refuses or does not answer, the rest is skipped. Choose only the missing ones again, or packages arrive twice.
 - Links that are not `http` or `https` are left out.
 - CCF and RSDF, the older container formats, are not supported.
