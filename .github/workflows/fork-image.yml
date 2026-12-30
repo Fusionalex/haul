@@ -60,8 +60,10 @@ jobs:
           provenance: false
           tags: ${{ env.IMAGE }}:${{ matrix.arch }}
           labels: org.opencontainers.image.source=https://github.com/${{ github.repository }}
-          cache-from: type=gha,scope=fork-image-${{ matrix.arch }}
-          cache-to: type=gha,mode=max,scope=fork-image-${{ matrix.arch }},ignore-error=true
+          # The cache of the CI's image check (firsttris/workflows actions/docker-build): what that
+          # compiled for amd64 is not compiled again
+          cache-from: type=registry,ref=${{ env.IMAGE }}-buildcache:linux-${{ matrix.arch }}
+          cache-to: type=registry,ref=${{ env.IMAGE }}-buildcache:linux-${{ matrix.arch }},mode=max,ignore-error=true
 
   # One tag for both: Docker picks the one that fits the machine
   latest:
