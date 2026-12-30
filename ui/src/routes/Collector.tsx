@@ -6,7 +6,7 @@ import { CollectedPackage, startPackage } from '../components/CollectedPackage';
 import { loadCollapsed, pruneCollapsed, saveCollapsed, toggled } from '../components/collapsed';
 import { IconPlay } from '../components/icons';
 import { NOT_YET, PageHeader, usePackages } from '../components/Layout';
-import { OpenContainer } from '../components/OpenContainer';
+import { ContainerDrop, OpenContainer, useContainers } from '../components/OpenContainer';
 import { ProxyPicker } from '../components/ProxyPicker';
 import { DRAW_ALL } from '../components/rows';
 import { loadUnchecked, pruneUnchecked, saveUnchecked, startChecked, type Unchecked } from '../components/unchecked';
@@ -32,6 +32,10 @@ function AddLinksForm() {
       if (start) navigate({ to: '/' });
     },
   });
+  const containers = useContainers({ password, start, proxy: proxy ?? undefined }, () => {
+    setPassword('');
+    if (start) navigate({ to: '/' });
+  });
   const count = links.split(/\s+/).filter((l) => /^https?:\/\//.test(l)).length;
 
   function submit(e: FormEvent) {
@@ -44,17 +48,19 @@ function AddLinksForm() {
       <h2>{m.collector_paste()}</h2>
       <div className="field">
         <label htmlFor="links">{m.collector_linksLabel()}</label>
-        <textarea
-          id="links"
-          className="textarea"
-          placeholder={m.collector_linksPlaceholder()}
-          spellCheck={false}
-          autoCapitalize="off"
-          autoCorrect="off"
-          value={links}
-          onChange={(e) => setLinks(e.target.value)}
-          required
-        />
+        <ContainerDrop containers={containers}>
+          <textarea
+            id="links"
+            className="textarea"
+            placeholder={m.collector_linksPlaceholder()}
+            spellCheck={false}
+            autoCapitalize="off"
+            autoCorrect="off"
+            value={links}
+            onChange={(e) => setLinks(e.target.value)}
+            required
+          />
+        </ContainerDrop>
       </div>
       <div className="grid-2">
         <div className="field">
@@ -85,13 +91,7 @@ function AddLinksForm() {
         <span className="help">{m.collector_passwordHelp()}</span>
       </div>
       <ProxyPicker id="proxy" value={proxy} onChange={setProxy} />
-      <OpenContainer
-        choices={{ password, start, proxy: proxy ?? undefined }}
-        onAdded={() => {
-          setPassword('');
-          if (start) navigate({ to: '/' });
-        }}
-      />
+      <OpenContainer containers={containers} />
       {add.error && (
         <div className="notice" role="alert">
           {add.error.message}

@@ -329,10 +329,14 @@
   "collector_passwordHelp": "Für geschützte Downloads und Archive. Fehlt es oder passt es nicht, fragt Haul nach; die Liste für alle Archive steht unter Einstellungen → Archiv-Passwörter.",
   "collector_startNow": "Direkt starten, ohne Linksammler",
   "collector_dlc": "DLC-Container öffnen",
-  "collector_dlcHelp": "Die Links eines DLC-Containers kommen als Pakete mit eigenen Namen an. Für Passwort, Proxy und Start gilt, was hier eingestellt ist.",
+  "collector_dlcHelp": "Oder die Dateien oben auf das Feld für die Links ziehen. Die Links eines DLC-Containers kommen als Pakete mit eigenen Namen an. Für Passwort, Proxy und Start gilt, was hier eingestellt ist.",
   "collector_dlcAdded": "{name}: hinzugefügt",
   "collector_dlcFailed": "{name}: {error}",
-  "collector_dlcSkipped": "{name}: nicht geöffnet, später noch einmal auswählen",
+  "collector_dlcSkipped": "{name}: noch nicht geöffnet",
+  "collector_dlcOther": "{name}: kein DLC-Container",
+  "collector_dlcRetry": "Erneut versuchen",
+  "collector_dlcRetryRest": "Rest erneut versuchen",
+  "collector_dlcDrop": "DLC-Container hier ablegen",
   "collector_addN": [
     {
       "declarations": [

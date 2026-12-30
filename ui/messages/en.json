@@ -329,10 +329,14 @@
   "collector_passwordHelp": "For protected downloads and archives. If it is missing or wrong, Haul asks; the list for all archives is under Settings → Archive passwords.",
   "collector_startNow": "Start right away, skip the link grabber",
   "collector_dlc": "Open DLC container",
-  "collector_dlcHelp": "The links of a DLC container arrive as packages with their own names. For the password, the proxy and the start, what is set here counts.",
+  "collector_dlcHelp": "Or drop the files on the field for the links above. The links of a DLC container arrive as packages with their own names. For the password, the proxy and the start, what is set here counts.",
   "collector_dlcAdded": "{name}: added",
   "collector_dlcFailed": "{name}: {error}",
-  "collector_dlcSkipped": "{name}: not opened, choose it again later",
+  "collector_dlcSkipped": "{name}: not opened yet",
+  "collector_dlcOther": "{name}: not a DLC container",
+  "collector_dlcRetry": "Try again",
+  "collector_dlcRetryRest": "Try the rest again",
+  "collector_dlcDrop": "Drop DLC containers here",
   "collector_addN": [
     {
       "declarations": [
