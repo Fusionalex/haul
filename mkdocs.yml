@@ -35,6 +35,7 @@ nav:
       - Browser extension: browser-extension.md
       - Privacy of the extension: extension-privacy.md
       - "Click'n'Load": click-n-load.md
+      - DLC containers: dlc.md
       - "iPhone, iPad and Mac": shortcut.md
       - API for programs: api.md
   - For developers:

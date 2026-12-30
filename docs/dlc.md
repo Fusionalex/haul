@@ -1,0 +1,24 @@
+# DLC containers
+
+A `.dlc` file is an encrypted list of links, made by JDownloader or a link site. In the **link grabber**,
+*Open DLC container* takes one or several of them. Each package in a container becomes a package in Haul with
+its name and its archive passwords. The password, the proxy and *Start right away* are taken from the form;
+package name and target folder are not, they come from the container and can be changed afterwards.
+
+Programs send containers with [`POST /api/links/dlc`](api.md#dlc-containers).
+
+## What leaves your server
+
+Only JDownloader's service can open the key of a container, so Haul asks `service.jdownloader.org` for it, as
+JDownloader and pyLoad do. It sends the container's encrypted key (the last 88 characters of the file). The
+links are decrypted on your server and are not sent. The request does not go through a
+[proxy profile](proxies.md), not even with one chosen for the package.
+
+## When it does not work
+
+- **This is not a DLC container, or it is damaged**: download the file again. Some sites answer with a web
+  page instead of the file.
+- **Too many DLC containers in a short time**: the service limits how many keys it hands out. Wait a few minutes.
+- **JDownloader's service does not answer**: Haul's server has to reach `service.jdownloader.org` over HTTPS.
+- Links that are not `http` or `https` are left out.
+- CCF and RSDF, the older container formats, are not supported.

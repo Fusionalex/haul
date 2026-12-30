@@ -48,6 +48,23 @@ links follow the package: they stay in the link grabber when it is there, and st
 started. Such new links wait for the check that groups mirrors before they load, so a mirror cannot
 load next to its main link. `start` is ignored with `packageId`. Links the package already has are left out.
 
+### DLC containers
+
+`POST /api/links/dlc` takes a [DLC container](dlc.md) and answers with the ids of its packages:
+`{"packageIds": [7, 8]}`.
+
+```bash
+jq -n --rawfile c links.dlc '{container: $c, fileName: "links.dlc"}' |
+  curl http://server.local:8080/api/links/dlc -H "Authorization: Bearer <TOKEN>" \
+    -H "Content-Type: application/json" -d @-
+```
+
+| Field | |
+|---|---|
+| `container` | the content of the `.dlc` file, up to 8 MB |
+| `fileName` | optional: names packages that have no name of their own |
+| `start`, `password`, `proxy` | optional, as above, for every package in it |
+
 ### Packages of a program
 
 A program that adds packages on its own says so, and the user can then look at them apart from the

@@ -328,6 +328,8 @@
   "collector_passwordPlaceholder": "e.g. the “PW:” from the page with the links",
   "collector_passwordHelp": "For protected downloads and archives. If it is missing or wrong, Haul asks; the list for all archives is under Settings → Archive passwords.",
   "collector_startNow": "Start right away, skip the link grabber",
+  "collector_dlc": "Open DLC container",
+  "collector_dlcHelp": "The links of a DLC container arrive as packages with their own names. For the password, the proxy and the start, what is set here counts.",
   "collector_addN": [
     {
       "declarations": [
@@ -645,6 +647,10 @@
   "server_cnl_keyLength": "the key has {len} instead of 16 bytes",
   "server_cnl_notBase64": "crypted is not base64: {error}",
   "server_cnl_decryptFailed": "decryption failed",
+  "server_dlc_invalid": "This is not a DLC container, or it is damaged",
+  "server_dlc_serviceFailed": "JDownloader's service, which has the keys of DLC containers, does not answer. Try again later.",
+  "server_dlc_limit": "Too many DLC containers in a short time. Try again in a few minutes.",
+  "server_dlc_noKey": "JDownloader's service has no key for this DLC container. It may be damaged or expired.",
   "server_crypto_secretTooShort": "stored secret too short",
   "server_crypto_cannotDecrypt": "cannot decrypt account secret; was APP_SECRET changed?",
   "server_api_notFound": "not found",

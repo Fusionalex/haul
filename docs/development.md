@@ -180,6 +180,7 @@ How a program uses them, from the token to the status of a package and the error
 | Method | Path | |
 |---|---|---|
 | `POST` | `/links` | `{ links, packageName?, targetDir?, password?, start? }`; `links` is text with one link per line; `start` defaults to `false` (link grabber); `password` is the download and first archive password, or separately `downloadPassword?`, `passwords?`; also `source?`, `category?`, `externalId?` ([packages of a program](api.md#packages-of-a-program)), `sourcePage?`; `autoExtract?`, `deleteArchives?`, `removeArchiveDownloads?`, `askArchivePassword?` replace the setting of the same name for this package alone. Answers `{ packageId }`. |
+| `POST` | `/links/dlc` | `{ container, fileName?, start?, password?, proxy? }`: the packages of a DLC container, see [api.md](api.md#dlc-containers) |
 | `GET` | `/packages?view=queue\|collector` | packages with their downloads; per package also [`status`, `folder`, `speed` and `eta`](api.md#follow-a-package). `source` and `externalId` give only the packages of a program |
 | `GET` | `/packages/{id}` | one package, in the queue or the link grabber |
 | `PATCH` / `DELETE` | `/packages/{id}` | `{ name?, targetDir?, passwords?, proxy? }`; with a new folder the finished files move along, unless something of the package is already extracted or a file of that name is there (`400`) / delete |
