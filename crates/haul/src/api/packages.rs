@@ -36,6 +36,7 @@ pub(super) fn routes() -> Router<Arc<App>> {
     Router::new()
         .route("/packages", get(list))
         .route("/packages/{id}", get(one))
+        .merge(crate::dlc::routes())
 }
 
 async fn list(

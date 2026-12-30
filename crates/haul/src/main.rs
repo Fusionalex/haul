@@ -14,6 +14,7 @@ mod crypto;
 mod db;
 mod desktop;
 mod disk;
+mod dlc;
 mod engine;
 mod events;
 mod export;

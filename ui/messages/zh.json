@@ -297,6 +297,11 @@
   "collector_passwordPlaceholder": "例如：链接页面中标注的“PW:”",
   "collector_passwordHelp": "用于受保护的下载和压缩包。如果未填写或密码不正确，Haul 会提示输入；所有压缩包的密码列表位于“设置 → 压缩包密码”。",
   "collector_startNow": "立即开始，跳过链接收集器",
+  "collector_dlc": "打开 DLC 容器",
+  "collector_dlcHelp": "DLC 容器中的链接会按各自的名称成为下载包。密码、代理和是否立即开始以此处的设置为准。",
+  "collector_dlcAdded": "{name}：已添加",
+  "collector_dlcFailed": "{name}：{error}",
+  "collector_dlcSkipped": "{name}：未打开，请稍后重新选择",
   "collector_addN": [
     {
       "declarations": [
@@ -613,6 +618,10 @@
   "server_cnl_keyLength": "密钥长度为 {len} 字节，应为 16 字节",
   "server_cnl_notBase64": "crypted 不是有效的 Base64：{error}",
   "server_cnl_decryptFailed": "解密失败",
+  "server_dlc_invalid": "这不是 DLC 容器，或文件已损坏",
+  "server_dlc_serviceFailed": "保存 DLC 容器密钥的 JDownloader 服务没有响应。请稍后重试。",
+  "server_dlc_limit": "短时间内打开的 DLC 容器过多。请几分钟后重试。",
+  "server_dlc_noKey": "JDownloader 服务没有此 DLC 容器的密钥。文件可能已损坏或过期。",
   "server_crypto_secretTooShort": "已保存的密钥过短",
   "server_crypto_cannotDecrypt": "无法解密账号密码；是否更改过 APP_SECRET？",
   "server_api_notFound": "未找到",

@@ -102,7 +102,7 @@ flowchart LR
   Plugin -.-> Haul
 ```
 
-1. You add **links**: pasted in the UI, from link sites over Click'n'Load, or with *Send to Haul* in the browser.
+1. You add **links**: pasted in the UI, from a [DLC container](https://firsttris.github.io/haul/dlc.html), from link sites over Click'n'Load, or with *Send to Haul* in the browser.
 2. The **plugin** of the hoster turns each link into a direct download, with your account or as a free download.
    Everything that touches the file's bytes (segments, resume, speed limit, checksums) is Haul's own Rust core.
 3. Finished packages are **extracted** and land in `/downloads/done`, one folder each.
