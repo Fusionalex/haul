@@ -1,20 +1,19 @@
 name: Fork image
 
-# This fork's own image, ghcr.io/fusionalex/haul:latest, for amd64 and arm64: built on every change of
-# main, or by hand. release.yml cannot do it, it publishes to the original's Docker Hub account.
+# This fork's own image, ghcr.io/fusionalex/haul:latest, for amd64 and arm64: built after the CI
+# passed on main, never without it. By hand: run the workflow CI on main, the image follows.
+# release.yml cannot do it, it publishes to the original's Docker Hub account.
 # The login is the run's own token, so no secret has to be set up.
 on:
-  push:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
     branches: [main]
-    paths-ignore:
-      - "**.md"
-      - "docs/**"
-      - "LICENSE"
-  workflow_dispatch:
 
+# One build after the other. A run that builds nothing (see the job's condition) gets a group of its
+# own, or it would push a waiting build out
 concurrency:
-  group: fork-image-${{ github.ref }}
-  cancel-in-progress: true
+  group: fork-image-${{ github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event != 'pull_request' && 'build' || github.run_id }}
 
 permissions:
   contents: read
@@ -26,7 +25,12 @@ env:
 jobs:
   # Each on its native runner, much faster than emulation
   build:
-    if: github.repository == 'Fusionalex/haul' && github.ref == 'refs/heads/main'
+    # The branch filter above also lets a pull request through whose own branch is called main: its
+    # code must not get into the image
+    if: >-
+      github.repository == 'Fusionalex/haul' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event != 'pull_request'
     strategy:
       matrix:
         include:
@@ -38,6 +42,9 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
+        with:
+          # What the CI tested, not what main is by now
+          ref: ${{ github.event.workflow_run.head_sha }}
       - uses: docker/setup-buildx-action@v4
       - uses: docker/login-action@v4
         with:
