@@ -12,6 +12,7 @@ use std::time::Duration;
 use aes::cipher::{block_padding::NoPadding, BlockModeDecrypt, KeyIvInit};
 use anyhow::{anyhow, Context, Result};
 use axum::extract::{DefaultBodyLimit, State};
+use axum::http::StatusCode;
 use axum::routing::post;
 use axum::{Json, Router};
 use base64::alphabet::STANDARD;
@@ -194,8 +195,13 @@ async fn ask(service: &str, key: &str) -> Result<String> {
         .send()
         .await
         // The address holds the container's key: nothing for the log.
-        .map_err(reqwest::Error::without_url)?
-        .error_for_status()
+        .map_err(reqwest::Error::without_url)?;
+    // Its answer to a key it cannot open.
+    if answer.status() == StatusCode::INTERNAL_SERVER_ERROR {
+        return Ok(String::new());
+    }
+    answer
+        .error_for_status_ref()
         .map_err(reqwest::Error::without_url)?;
     let mut body = Vec::new();
     while let Some(chunk) = answer.chunk().await.map_err(reqwest::Error::without_url)? {

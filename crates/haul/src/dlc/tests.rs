@@ -184,9 +184,28 @@ async fn the_service_says_no() {
         let error = fetch_key(&url, &tail()).await.unwrap_err();
         assert_eq!(crate::i18n::key(&error.to_string()).as_deref(), Some(key));
     }
-    let error = fetch_key("http://127.0.0.1:9/", &tail()).await.unwrap_err();
-    let key = crate::i18n::key(&error.to_string());
-    assert_eq!(key.as_deref(), Some("server_dlc_serviceFailed"));
+    let status = async |status: StatusCode| {
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let url = format!("http://{}/", listener.local_addr().unwrap());
+        let router = Router::new().fallback(async move || status);
+        tokio::spawn(async move { axum::serve(listener, router).await.unwrap() });
+        url
+    };
+    for (url, key) in [
+        // What it answers to a key it does not know.
+        (
+            status(StatusCode::INTERNAL_SERVER_ERROR).await,
+            "server_dlc_noKey",
+        ),
+        (
+            status(StatusCode::SERVICE_UNAVAILABLE).await,
+            "server_dlc_serviceFailed",
+        ),
+        ("http://127.0.0.1:9/".into(), "server_dlc_serviceFailed"),
+    ] {
+        let error = fetch_key(&url, &tail()).await.unwrap_err();
+        assert_eq!(crate::i18n::key(&error.to_string()).as_deref(), Some(key));
+    }
 }
 
 #[test]
