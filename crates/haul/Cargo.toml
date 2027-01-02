@@ -30,7 +30,7 @@ percent-encoding = "2"
 quick-xml = { version = "0.41", features = ["serialize"] }
 rand = "0.10"
 regex = "1"
-reqwest.workspace = true
+reqwest = { workspace = true, features = ["socks"] }
 reqwest_cookie_store = "0.10"
 cookie_store = "0.22"
 crc32fast = "1"

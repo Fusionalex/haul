@@ -9,7 +9,10 @@ export interface Download {
   pluginId: string | null;
   status: Status;
   online: 'unknown' | 'online' | 'offline';
+  /** The hoster's until the file is finished, then the one on the disk. */
   name: string;
+  /** What it will be called, if the user renamed it. */
+  newName: string | null;
   size: number | null;
   bytesDone: number;
   error: string | null;
@@ -62,6 +65,8 @@ export interface Package {
   createdAt: number;
   /** The package as a whole, also for programs that use the API. */
   status: 'collected' | 'crawling' | 'queued' | 'downloading' | 'paused' | 'extracting' | 'finished' | 'failed';
+  /** An extraction of it has not begun or waits for its turn; `status` does not tell. */
+  extractWaiting: boolean;
   /** The package folder on the server. */
   folder: string;
   /** Bytes per second. */
@@ -169,6 +174,8 @@ export interface Settings {
   autoExtract: boolean;
   /** Extract each archive once its parts are there, not all at the end of the package. */
   extractEarly: boolean;
+  /** Archives extracted at a time, over all packages: 1 or 2. */
+  extractAtOnce: number;
   deleteArchives: boolean;
   /** Take off the list: extracted archives' downloads; finished packages after so many days (0: never). */
   removeArchiveDownloads: boolean;
@@ -178,6 +185,10 @@ export interface Settings {
   verifyChecksums: boolean;
   /** Address of a Cloudflare solver (Byparr or FlareSolverr); empty: `HAUL_CF_SOLVER`. */
   cloudflareSolver: string;
+  /** Restart hoster-limited direct downloads when the external IP address changes. */
+  restartOnIpChange: boolean;
+  /** Which IP address family to check for external IP changes. */
+  ipChangeFamily: 'ipv4' | 'ipv6' | 'both';
   /** Videos (yt-dlp): best, at most 1080p, or only the sound. */
   videoQuality: 'best' | 'max1080' | 'audio';
   /** Videos (yt-dlp): SponsorBlock segments left, marked as chapters, or cut out. */
@@ -209,7 +220,8 @@ export type ScriptEvent =
   | 'extract.started'
   | 'extract.failed'
   | 'package.finished'
-  | 'queue.finished';
+  | 'queue.finished'
+  | 'hoster.limit';
 
 /** One recorded run of a script. */
 export interface ScriptRun {
@@ -275,23 +287,6 @@ export type ClipboardState = { enabled: boolean } & (
   | { state: 'watching'; via: 'wayland' | 'x11' }
   | { state: 'unavailable'; reason: string }
 );
-
-/** yt-dlp for video sites (`GET /api/ytdlp`). */
-export interface YtdlpState {
-  /** The program in use; null: yt-dlp is missing. */
-  path: string | null;
-  version: string | null;
-  /** Whether Haul updates this program (its own copy). */
-  managed: boolean;
-  /** When the last update check succeeded (ms). */
-  checkedAt: number | null;
-  error: string | null;
-  busy: boolean;
-  /** ffmpeg's path; null: missing. */
-  ffmpeg: string | null;
-  /** Deno's path, the JavaScript runtime yt-dlp needs for YouTube; null: missing. */
-  deno: string | null;
-}
 
 export type SolverKind = 'turnstile' | 'recaptcha' | 'hcaptcha' | 'image';
 
