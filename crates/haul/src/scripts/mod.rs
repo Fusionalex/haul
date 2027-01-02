@@ -4,7 +4,7 @@
 //! The files are the only place a command comes from. The settings page enables, disables and
 //! assigns scripts that exist on disk; it never creates one and never takes a command line, so
 //! reaching the web UI does not mean running commands on the host. A script runs in the
-//! background (never holding up the queue), directly without a shell, in the package's folder,
+//! background (never holding up the queue), directly without a shell, in the done folder,
 //! with the event as JSON on stdin and `HAUL_*` variables. How it ends is recorded and shown,
 //! and never changes the state of a download.
 
@@ -63,13 +63,15 @@ pub enum Event {
     ExtractFailed,
     /// All files of a package are done, after its extraction when that runs.
     PackageFinished,
+    /// A hoster limit reached: all downloads for a hoster are blocked.
+    HosterLimit,
     /// Nothing is loading, waiting or paused any more, and no extraction is running.
     QueueFinished,
 }
 
 impl Event {
     /// In the order of a package's life; the settings page lists them like this.
-    pub const ALL: [Event; 10] = [
+    pub const ALL: [Event; 11] = [
         Event::QueueStarted,
         Event::PackageStarted,
         Event::DownloadStarted,
@@ -79,6 +81,7 @@ impl Event {
         Event::ExtractStarted,
         Event::ExtractFailed,
         Event::PackageFinished,
+        Event::HosterLimit,
         Event::QueueFinished,
     ];
 
@@ -93,6 +96,7 @@ impl Event {
             Self::ExtractStarted => "extract.started",
             Self::ExtractFailed => "extract.failed",
             Self::PackageFinished => "package.finished",
+            Self::HosterLimit => "hoster.limit",
             Self::QueueFinished => "queue.finished",
         }
     }

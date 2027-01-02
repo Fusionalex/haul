@@ -161,7 +161,7 @@ impl Engine {
         };
         let done = self.done_dir();
         let file = download.zip(package).map(|(d, p)| {
-            let path = self.download_dir(&p, &d).join(&d.name);
+            let path = self.download_dir(&p, &d).join(d.target_name());
             let folder = self.package_dir(&p);
             Payload::file(Event::CaptchaWaiting, &p, &folder, &done, &d, &path, None)
         });
@@ -296,7 +296,9 @@ impl Engine {
         if state.started_packages.lock().unwrap().insert(package.id) {
             self.package_script_event(Event::PackageStarted, package, None);
         }
-        let path = self.download_dir(package, download).join(&download.name);
+        let path = self
+            .download_dir(package, download)
+            .join(download.target_name());
         self.download_script_event(Event::DownloadStarted, package, download, &path, None);
     }
 
@@ -348,5 +350,21 @@ impl Engine {
         if told {
             self.script_event(Payload::queue(Event::QueueFinished, &self.done_dir()));
         }
+    }
+
+    /// `hoster.limit` event.
+    pub(crate) fn hoster_limit_script_event(
+        &self,
+        package: &db::Package,
+        hoster: &str,
+        error: &str,
+    ) {
+        self.script_event(Payload::hoster_limit(
+            package,
+            &self.package_dir(package),
+            &self.done_dir(),
+            hoster,
+            error,
+        ));
     }
 }

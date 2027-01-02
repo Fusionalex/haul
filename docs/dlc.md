@@ -1,9 +1,16 @@
+---
+description: >-
+  Open DLC containers, the encrypted link lists of JDownloader and link sites, in Haul: what arrives, what leaves your server, and what to do when one does not open.
+---
+
 # DLC containers
 
-A `.dlc` file is an encrypted list of links, made by JDownloader or a link site. In the **link grabber**,
-*Open DLC container* takes one or several of them; or drop them on the field for the links. Each package in a container becomes a package in Haul with
-its name and its archive passwords. The password, the proxy and *Start right away* are taken from the form;
-package name and target folder are not, they come from the container and can be changed afterwards.
+A `.dlc` file is an encrypted list of links, made by JDownloader or a link site. In the **link grabber**, click
+*Open DLC container* and choose one or several, or drop them on the field for the links.
+
+- Each package in a container becomes a package in Haul, with its name and its archive passwords.
+- The password, the proxy and *Start right away* are taken from the form.
+- Package name and target folder in the form do not count; change them on the package afterwards.
 
 Programs send containers with [`POST /api/links/dlc`](api.md#dlc-containers).
 

@@ -28,7 +28,11 @@ mod folder_tests;
 pub mod hash;
 #[cfg(test)]
 mod hoster_tests;
+mod ip_watch;
+#[cfg(test)]
+mod ip_watch_tests;
 mod keep;
+mod limit;
 mod limiter;
 mod links;
 mod live;
@@ -51,15 +55,28 @@ mod place;
 mod proxy_tests;
 #[cfg(test)]
 mod queue_tests;
+mod rename;
+#[cfg(test)]
+mod rename_kept_tests;
+#[cfg(test)]
+mod rename_race_tests;
+#[cfg(test)]
+mod rename_tests;
+#[cfg(test)]
+mod rename_video_tests;
 mod resolve;
 mod room;
 #[cfg(test)]
 mod room_tests;
 mod scheduler;
 #[cfg(test)]
+mod scheduler_tests;
+#[cfg(test)]
 mod script_captcha_tests;
 #[cfg(test)]
 mod script_extract_tests;
+#[cfg(test)]
+mod script_limit_tests;
 #[cfg(test)]
 mod script_order_tests;
 #[cfg(test)]
@@ -69,6 +86,7 @@ mod script_removed_tests;
 #[cfg(test)]
 mod script_tests;
 mod segments;
+mod settings;
 mod slot;
 #[cfg(test)]
 mod slot_hold_tests;
@@ -191,18 +209,20 @@ pub struct Engine {
     /// Bytes per second of the running downloads, from the last progress tick.
     speeds: Mutex<HashMap<i64, u64>>,
     wake: Arc<Notify>,
+    ip_watch_wake: Arc<Notify>,
     limiter: Limiter,
     pub newer: crate::release::Newer,
     /// Whether downloads run slowly now, and why.
     speed: Mutex<speed::Speed>,
     shutdown: CancellationToken,
     folders: folder::Folders,
+    names: rename::Names,
     extractions: Arc<extract::Queue>,
     /// Last extraction error of folders without a package (Fertig view).
     pub(crate) folder_errors: Mutex<HashMap<String, String>>,
     /// Hosters whose limit holds for all their downloads (`HosterLimitError`, JD:
     /// ERROR_IP_BLOCKED): until when, and the hoster's message.
-    hoster_waits: Mutex<HashMap<String, (i64, String)>>,
+    hoster_waits: Mutex<HashMap<String, limit::HosterWait>>,
     /// Multihoster accounts that cannot take a hoster's links for now: (account, domain) →
     /// until, and the service's message.
     multihoster_skips: Mutex<HashMap<(i64, String), (i64, String)>>,
@@ -276,18 +296,23 @@ impl Engine {
             done_dir: RwLock::new(cfg.done_dir.clone()),
             cfg,
             plugins,
+            extractions: Arc::new(extract::Queue::new(
+                events.clone(),
+                settings.extract_at_once,
+            )),
             events,
             settings: RwLock::new(settings),
             settings_change: Default::default(),
             active: Mutex::new(HashMap::new()),
             speeds: Mutex::new(HashMap::new()),
             wake: Arc::default(),
+            ip_watch_wake: Arc::default(),
             limiter: Limiter::new(0),
             newer: Default::default(),
             speed: Mutex::new(speed),
             shutdown: CancellationToken::new(),
             folders: folder::Folders::default(),
-            extractions: Default::default(),
+            names: Default::default(),
             folder_errors: Mutex::new(HashMap::new()),
             hoster_waits: Mutex::new(HashMap::new()),
             multihoster_skips: Mutex::new(HashMap::new()),
@@ -307,32 +332,6 @@ impl Engine {
             });
         }
         Ok(engine)
-    }
-
-    pub fn settings(&self) -> Settings {
-        self.settings.read().unwrap().clone()
-    }
-
-    pub async fn update_settings(&self, s: Settings) -> Result<Settings> {
-        let s = s.clamp();
-        s.save(&self.db).await?;
-        crate::cloudflare::configure(&s.cloudflare_solver, self.cfg.cf_solver.as_deref());
-        *self.settings.write().unwrap() = s.clone();
-        self.apply_speed(jiff::Timestamp::now());
-        self.events.changed(Topic::Settings);
-        self.wake.notify_one();
-        Ok(s)
-    }
-
-    /// After its profile is deleted: new packages go out directly.
-    pub async fn forget_default_proxy(&self, id: i64) -> Result<()> {
-        let _change = self.settings_change.lock().await;
-        let mut settings = self.settings();
-        if settings.default_proxy == Some(id) {
-            settings.default_proxy = None;
-            self.update_settings(settings).await?;
-        }
-        Ok(())
     }
 
     pub fn wake(&self) {
