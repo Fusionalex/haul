@@ -1,11 +1,11 @@
 ---
 description: >-
-  Open DLC containers, the encrypted link lists of JDownloader and link sites, in Haul: what arrives, what leaves your server, and what to do when one does not open.
+  Open DLC containers, the encrypted link lists of JDownloader and websites, in Haul: what arrives, what leaves your server, and what to do when one does not open.
 ---
 
 # DLC containers
 
-A `.dlc` file is an encrypted list of links, made by JDownloader or a link site. In the **link grabber**, click
+A `.dlc` file is an encrypted list of links, made by JDownloader or a website. In the **link grabber**, click
 *Open DLC container* and choose one or several, or drop them on the field for the links.
 
 - Each package in a container becomes a package in Haul, with its name and its archive passwords.
